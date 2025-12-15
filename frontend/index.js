@@ -1,54 +1,44 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
-const nameInput = document.getElementById("taskName");
-const dateInput = document.getElementById("taskDate");
-const addBtn = document.getElementById("addBtn");
-const list = document.getElementById("taskList");
-addBtn.addEventListener("click", () => {
-    if (!nameInput.value || !dateInput.value)
+var tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+var input = document.getElementById("taskInput");
+var btn = document.getElementById("addBtn");
+var list = document.getElementById("taskList");
+btn.onclick = function () {
+    if (!input.value)
         return;
-    const newTask = {
-        id: Date.now(),
-        name: nameInput.value,
-        dueDate: dateInput.value,
-        completed: false
-    };
-    tasks.push(newTask);
-    nameInput.value = "";
-    dateInput.value = "";
-    saveAndRender();
-});
-function saveAndRender() {
+    tasks.push({
+        text: input.value,
+        done: false
+    });
+    input.value = "";
+    save();
+};
+function save() {
     localStorage.setItem("tasks", JSON.stringify(tasks));
     render();
 }
 function render() {
     list.innerHTML = "";
-    tasks.forEach((task) => {
-        const li = document.createElement("li");
-        const checkbox = document.createElement("input");
+    tasks.forEach(function (t, i) {
+        var li = document.createElement("li");
+        var checkbox = document.createElement("input");
         checkbox.type = "checkbox";
-        checkbox.checked = task.completed;
-        checkbox.addEventListener("change", () => {
-            task.completed = checkbox.checked;
-            saveAndRender();
-        });
-        const span = document.createElement("span");
-        span.textContent = `${task.name} (Due: ${task.dueDate})`;
-        if (task.completed)
-            span.classList.add("completed");
-        const deleteBtn = document.createElement("button");
-        deleteBtn.textContent = "Delete";
-        deleteBtn.addEventListener("click", () => {
-            tasks = tasks.filter((t) => t.id !== task.id);
-            saveAndRender();
-        });
-        li.appendChild(checkbox);
-        li.appendChild(span);
-        li.appendChild(deleteBtn);
+        checkbox.checked = t.done;
+        checkbox.onchange = function () {
+            t.done = checkbox.checked;
+            save();
+        };
+        var span = document.createElement("span");
+        span.textContent = t.text;
+        if (t.done)
+            span.style.textDecoration = "line-through";
+        var del = document.createElement("button");
+        del.textContent = "Delete";
+        del.onclick = function () {
+            tasks.splice(i, 1);
+            save();
+        };
+        li.append(checkbox, span, del);
         list.appendChild(li);
     });
 }
 render();
-//# sourceMappingURL=index.js.map

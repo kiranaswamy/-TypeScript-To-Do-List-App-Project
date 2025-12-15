@@ -1,67 +1,52 @@
-interface Task {
-  id: number;
-  name: string;
-  dueDate: string;
-  completed: boolean;
-}
+let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
 
-let tasks: Task[] = JSON.parse(localStorage.getItem("tasks") || "[]");
-
-const nameInput = document.getElementById("taskName") as HTMLInputElement;
-const dateInput = document.getElementById("taskDate") as HTMLInputElement;
-const addBtn = document.getElementById("addBtn") as HTMLButtonElement;
+const input = document.getElementById("taskInput") as HTMLInputElement;
+const btn = document.getElementById("addBtn") as HTMLButtonElement;
 const list = document.getElementById("taskList") as HTMLUListElement;
 
-addBtn.addEventListener("click", (): void => {
-  if (!nameInput.value || !dateInput.value) return;
+btn.onclick = () => {
+  if (!input.value) return;
 
-  const newTask: Task = {
-    id: Date.now(),
-    name: nameInput.value,
-    dueDate: dateInput.value,
-    completed: false
-  };
+  tasks.push({
+    text: input.value,
+    done: false
+  });
 
-  tasks.push(newTask);
-  nameInput.value = "";
-  dateInput.value = "";
+  input.value = "";
+  save();
+};
 
-  saveAndRender();
-});
-
-function saveAndRender(): void {
+function save() {
   localStorage.setItem("tasks", JSON.stringify(tasks));
   render();
 }
 
-function render(): void {
+function render() {
   list.innerHTML = "";
 
-  tasks.forEach((task: Task): void => {
-    const li: HTMLLIElement = document.createElement("li");
+  tasks.forEach((t: any, i: number) => {
+    const li = document.createElement("li");
 
-    const checkbox: HTMLInputElement = document.createElement("input");
+    const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = task.completed;
-    checkbox.addEventListener("change", (): void => {
-      task.completed = checkbox.checked;
-      saveAndRender();
-    });
+    checkbox.checked = t.done;
+    checkbox.onchange = () => {
+      t.done = checkbox.checked;
+      save();
+    };
 
-    const span: HTMLSpanElement = document.createElement("span");
-    span.textContent = `${task.name} (Due: ${task.dueDate})`;
-    if (task.completed) span.classList.add("completed");
+    const span = document.createElement("span");
+    span.textContent = t.text;
+    if (t.done) span.style.textDecoration = "line-through";
 
-    const deleteBtn: HTMLButtonElement = document.createElement("button");
-    deleteBtn.textContent = "Delete";
-    deleteBtn.addEventListener("click", (): void => {
-      tasks = tasks.filter((t: Task) => t.id !== task.id);
-      saveAndRender();
-    });
+    const del = document.createElement("button");
+    del.textContent = "Delete";
+    del.onclick = () => {
+      tasks.splice(i, 1);
+      save();
+    };
 
-    li.appendChild(checkbox);
-    li.appendChild(span);
-    li.appendChild(deleteBtn);
+    li.append(checkbox, span, del);
     list.appendChild(li);
   });
 }
